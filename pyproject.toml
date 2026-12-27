@@ -12,7 +12,7 @@ requires-python = ">=3.12"
 dependencies = ["numpy>=1.26", "scipy>=1.11"]
 
 [project.optional-dependencies]
-dev = ["black", "pylint", "pytest", "pytest-cov", "pytest-xdist"]
+dev = ["black", "pylint", "pysayme>=0.15", "pytest", "pytest-cov", "pytest-xdist"]
 
 [project.urls]
 Homepage = "https://github.com/anarkiwi/pysigsaly"
@@ -37,3 +37,9 @@ testpaths = ["tests"]
 [tool.black]
 line-length = 120
 target-version = ["py312"]
+
+[tool.pysayme]
+roots = ["pysigsaly", "tests", "examples"]
+strict-roots = true
+strict-reasons = true
+vectorize = true
