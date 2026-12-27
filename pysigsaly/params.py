@@ -36,7 +36,7 @@ def articulation_bands(n_bands: int = 10, low: float = 150.0, high: float = 2950
 class Params:
     """Emulator constants. Historically inferred values are flagged per field."""
 
-    sample_rate: int = 8000  # free parameter; 20 ms = 160 samples exactly
+    sample_rate: int = 8000  # free parameter; a whole number of samples per frame
     frame_rate: int = 50  # [1][5]
     alphabet: int = 6  # six levels per channel [1]
     bands: Tuple[Tuple[float, float], ...] = SIGSALY_BANDS
@@ -70,7 +70,7 @@ class Params:
 
     @property
     def frame_len(self) -> int:
-        """Samples per 20 ms frame."""
+        """Samples per frame."""
         return self.sample_rate // self.frame_rate
 
     @property
@@ -100,7 +100,7 @@ class Params:
 
     @property
     def tone_spacing_hz(self) -> float:
-        """Minimum orthogonal tone spacing for a 20 ms symbol, 1/T."""
+        """Minimum orthogonal tone spacing for one symbol, 1/T."""
         return float(self.frame_rate)
 
     @property
@@ -112,19 +112,21 @@ class Params:
             return self.hist_base_hz + chan * self.hist_channel_hz + level * self.hist_step_hz
         return self.tone_base_hz + (chan * self.alphabet + level) * self.tone_spacing_hz
 
+    def _env_db(self, steps: np.ndarray) -> np.ndarray:
+        """Envelope level in dB at `steps` quantiser steps above the floor."""
+        step = self.env_range_db / self.alphabet
+        floor_db = self.env_top_dbfs - self.env_range_db
+        return floor_db + step * steps
+
     @property
     def env_thresholds_db(self) -> np.ndarray:
         """Five companding thresholds delimiting six levels, equal dB steps."""
-        step = self.env_range_db / self.alphabet
-        floor_db = self.env_top_dbfs - self.env_range_db
-        return floor_db + step * np.arange(1, self.alphabet)
+        return self._env_db(np.arange(1, self.alphabet))
 
     @property
     def env_levels_db(self) -> np.ndarray:
         """Mid-tread reconstruction level per quantiser step."""
-        step = self.env_range_db / self.alphabet
-        floor_db = self.env_top_dbfs - self.env_range_db
-        return floor_db + step * (np.arange(self.alphabet) + 0.5)
+        return self._env_db(np.arange(self.alphabet) + 0.5)
 
 
 DEFAULT = Params()
