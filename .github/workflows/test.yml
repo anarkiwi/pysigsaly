@@ -31,3 +31,12 @@ jobs:
           restore-keys: pysayme-${{ runner.os }}-${{ matrix.python-version }}-
       - run: pysayme check --behaviour
       - run: pytest -n auto -p no:pysayme --cov=pysigsaly --cov-report=term --cov-fail-under=85
+  ci:
+    if: always()
+    needs: [test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
